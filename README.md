@@ -5,8 +5,9 @@ CodeIgniter inside Exponential Platform: CodeIgniter 4 in-process through its ow
 `se7enxweb/exponential-platform-codeigniter-bridge` adds CodeIgniter 4 to the Exponential Platform
 Multi-Kernel Bridge (MKB, `se7enxweb/exponential-platform-multi-kernel-bundle`).
 
-> **Status:** on Packagist as the development version `5.x-dev`; tagged releases follow. Branch `5.x` targets
-> Exponential Platform DXP 5.x (Synergy 7.4, PHP 8.3+), where CodeIgniter 4.7 runs in-process.
+> **Status:** on Packagist as the development version `2.x-dev`; tagged releases follow. Branch `2.x` targets
+> Exponential Platform DXP 2.5 (Synergy 3.4, PHP 7.4+); CodeIgniter is proxied on this line
+> (no supported CodeIgniter 4 release resolves next to Synergy 3.4).
 
 This package never requires CodeIgniter (it is a dev dependency for the tests only).
 
