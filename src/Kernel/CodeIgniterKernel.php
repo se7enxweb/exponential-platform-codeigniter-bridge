@@ -79,6 +79,10 @@ final class CodeIgniterKernel implements ForeignKernelInterface
 
     public function runInside(callable $callback): mixed
     {
+        if (null !== self::$processRoot && self::$processRoot !== $this->root) {
+            throw new \LogicException(sprintf('This process already runs the CodeIgniter application in %s; CodeIgniter keeps its paths in constants, so "%s" (%s) has to use proxy mode.', self::$processRoot, $this->name, $this->root));
+        }
+
         return $this->guard->run(function () use ($callback): mixed {
             $this->boot();
 
@@ -146,10 +150,6 @@ final class CodeIgniterKernel implements ForeignKernelInterface
     private function boot(): void
     {
         if (null !== self::$app) {
-            if (self::$processRoot !== $this->root) {
-                throw new \LogicException(sprintf('This process already runs the CodeIgniter application in %s; CodeIgniter keeps its paths in constants, so "%s" (%s) has to use proxy mode.', self::$processRoot, $this->name, $this->root));
-            }
-
             return;
         }
         if (!is_file($this->root . '/app/Config/Paths.php')) {
