@@ -116,11 +116,16 @@ final class CodeIgniterKernel implements ForeignKernelInterface
                 ->setFilesArray($_FILES)
                 ->setRequestArray($_REQUEST);
             $app->setContext('web');
+            $level = ob_get_level();
             ob_start();
+            $leaked = '';
             try {
                 $response = $app->run(null, true);
             } finally {
-                $leaked = (string) ob_get_clean();
+                // CodeIgniter ends the buffers it opened itself; whatever is left above ours is output.
+                while (ob_get_level() > $level) {
+                    $leaked = (string) ob_get_clean() . $leaked;
+                }
                 self::cleanUp();
             }
             if (!$response instanceof ResponseInterface) {

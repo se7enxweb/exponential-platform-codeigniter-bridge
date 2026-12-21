@@ -4,3 +4,13 @@ parameters:
     paths:
         - src
     tmpDir: var/phpstan
+    ignoreErrors:
+        # Config\Paths and Config\WorkerMode belong to the application (app/Config), config() to
+        # CodeIgniter's Common.php: none of them is autoloadable from the framework package alone.
+        -
+            identifiers: [class.notFound, function.notFound]
+            path: src/Kernel/CodeIgniterKernel.php
+        # Boot::bootWorker() is checked for the releases before 4.7, which have no worker mode.
+        -
+            identifier: function.alreadyNarrowedType
+            path: src/Kernel/CodeIgniterKernel.php
