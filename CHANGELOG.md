@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased (5.x)
+## Unreleased (3.x)
 
-The first tagged release of this branch will be `5.0.0.0`.
+The first tagged release of this branch will be `3.0.0.0`.
 
 - Added: In-process CodeIgniter 4 kernel on CodeIgniter's worker mode: booted once, reset after
   every request, environment kept inside the state guard, platform cookies filtered out, mount
