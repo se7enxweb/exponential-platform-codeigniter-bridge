@@ -149,7 +149,7 @@ final class CodeIgniterUnitTest extends TestCase
         self::assertSame([['create-project', 'codeigniter4/appstarter:^4.7', $app, '--no-scripts']], $this->calls);
         self::assertStringContainsString('namespace App\\Filters;', (string) file_get_contents($app . '/app/Filters/VerifyExponentialIdentity.php'));
         self::assertStringContainsString("'expmkb',", (string) file_get_contents($app . '/app/Config/Filters.php'));
-        self::assertMatchesRegularExpression("/^encryption.key = hex2bin:[0-9a-f]{64}$/m", (string) file_get_contents($app . '/.env'));
+        self::assertMatchesRegularExpression('/^encryption.key = hex2bin:[0-9a-f]{64}$/m', (string) file_get_contents($app . '/.env'));
         self::assertSame('fastcgi', $context->instance['transport']['type']);
         self::assertSame('assertion', $context->instance['identity']['mode']);
         ($steps[1]->rollback)();
