@@ -18,8 +18,15 @@ use Symfony\Component\Filesystem\Filesystem;
  */
 final class CodeIgniterRemoveSteps implements RemoveStepProviderInterface
 {
-    public function __construct(private readonly Filesystem $fs = new Filesystem())
+    /**
+     * @readonly
+     */
+    private Filesystem $fs;
+
+    public function __construct(?Filesystem $fs = null)
     {
+        $fs ??= new Filesystem();
+        $this->fs = $fs;
     }
 
     public function supports(string $kernel): bool

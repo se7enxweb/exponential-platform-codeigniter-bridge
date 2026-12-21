@@ -27,7 +27,7 @@ final class Skeleton
     /** Registers the companion as a global before filter in app/Config/Filters.php; idempotent. */
     public static function registerFilter(string $filters): string
     {
-        if (str_contains($filters, 'VerifyExponentialIdentity')) {
+        if (false !== strpos($filters, 'VerifyExponentialIdentity')) {
             return $filters;
         }
         $filters = (string) preg_replace('/(public array \$aliases = \[)/', "$1\n        'expmkb' => \\\\App\\\\Filters\\\\VerifyExponentialIdentity::class,", $filters, 1);

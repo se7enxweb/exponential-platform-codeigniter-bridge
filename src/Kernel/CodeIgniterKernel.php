@@ -32,24 +32,57 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class CodeIgniterKernel implements ForeignKernelInterface
 {
-    public const array PLATFORM_COOKIES = ['PHPSESSID', 'eZSESSID*', 'IBX_SESSION_ID*', 'REMEMBERME', 'is_logged_in'];
+    /**
+     * @readonly
+     */
+    private string $name;
+    /**
+     * @readonly
+     */
+    private string $root;
+    /**
+     * @var array<string, string>
+     *
+     * @readonly
+     */
+    private array $env = [];
+    /**
+     * @readonly
+     */
+    private ?string $mount = null;
+    /**
+     * @readonly
+     */
+    private bool $stripPrefix = false;
+    /**
+     * @var mixed[]
+     */
+    public const PLATFORM_COOKIES = ['PHPSESSID', 'eZSESSID*', 'IBX_SESSION_ID*', 'REMEMBERME', 'is_logged_in'];
 
     private static ?string $processRoot = null;
     private static ?CodeIgniter $app = null;
 
-    private readonly StateGuard $guard;
+    /**
+     * @readonly
+     */
+    private StateGuard $guard;
 
     /** @var array<string, mixed> request superglobals for the next run */
     private array $requestGlobals = [];
 
     /** @param array<string, string> $env */
     public function __construct(
-        private readonly string $name,
-        private readonly string $root,
-        private readonly array $env = [],
-        private readonly ?string $mount = null,
-        private readonly bool $stripPrefix = false,
+        string $name,
+        string $root,
+        array $env = [],
+        ?string $mount = null,
+        bool $stripPrefix = false
     ) {
+        $this->name = $name;
+        $this->root = $root;
+        $this->env = $env;
+        $this->mount = $mount;
+        $this->stripPrefix = $stripPrefix;
         $this->guard = new StateGuard($root . '/public', function (): void {
             foreach ($this->env as $key => $value) {
                 $_SERVER[$key] = $_ENV[$key] = $value;
@@ -72,18 +105,21 @@ final class CodeIgniterKernel implements ForeignKernelInterface
         return 'codeigniter';
     }
 
-    public function getMode(): KernelMode
+    public function getMode(): string
     {
         return KernelMode::InProcess;
     }
 
-    public function runInside(callable $callback): mixed
+    /**
+     * @return mixed
+     */
+    public function runInside(callable $callback)
     {
         if (null !== self::$processRoot && self::$processRoot !== $this->root) {
             throw new \LogicException(sprintf('This process already runs the CodeIgniter application in %s; CodeIgniter keeps its paths in constants, so "%s" (%s) has to use proxy mode.', self::$processRoot, $this->name, $this->root));
         }
 
-        return $this->guard->run(function () use ($callback): mixed {
+        return $this->guard->run(function () use ($callback) {
             $this->boot();
 
             return $callback();
@@ -225,7 +261,7 @@ final class CodeIgniterKernel implements ForeignKernelInterface
         $cookies = $request->cookies->all();
         foreach (array_keys($cookies) as $cookie) {
             foreach (self::PLATFORM_COOKIES as $pattern) {
-                if (str_ends_with($pattern, '*') ? str_starts_with((string) $cookie, substr($pattern, 0, -1)) : $cookie === $pattern) {
+                if (0 === substr_compare($pattern, '*', -strlen('*')) ? 0 === strncmp((string) $cookie, substr($pattern, 0, -1), strlen(substr($pattern, 0, -1))) : $cookie === $pattern) {
                     unset($cookies[$cookie]);
                 }
             }
@@ -233,11 +269,11 @@ final class CodeIgniterKernel implements ForeignKernelInterface
         $server = $request->server->all();
         foreach ($request->headers->all() as $name => $values) {
             $key = strtoupper(str_replace('-', '_', (string) $name));
-            $server[\in_array($key, ['CONTENT_TYPE', 'CONTENT_LENGTH'], true) ? $key : 'HTTP_' . $key] = implode(', ', array_map('strval', $values));
+            $server[\in_array($key, ['CONTENT_TYPE', 'CONTENT_LENGTH'], true) ? $key : 'HTTP_' . $key] = implode(', ', array_map('strval', (array) $values));
         }
         unset($server['HTTP_COOKIE']);
         $uri = (string) ($server['REQUEST_URI'] ?? '/');
-        if ($strip && null !== $mount && str_starts_with($uri, rtrim($mount, '/'))) {
+        if ($strip && null !== $mount && 0 === strncmp($uri, rtrim($mount, '/'), strlen(rtrim($mount, '/')))) {
             $uri = substr($uri, \strlen(rtrim($mount, '/'))) ?: '/';
             if ('/' !== $uri[0]) {
                 $uri = '/' . $uri;

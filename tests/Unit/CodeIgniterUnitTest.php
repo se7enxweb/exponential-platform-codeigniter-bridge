@@ -23,7 +23,10 @@ use Symfony\Component\HttpFoundation\Request;
 
 final class CodeIgniterUnitTest extends TestCase
 {
-    private const string SECRET = 'codeigniter-companion-secret-32b';
+    /**
+     * @var string
+     */
+    private const SECRET = 'codeigniter-companion-secret-32b';
 
     private string $project;
     /** @var list<list<string>> */
@@ -97,9 +100,15 @@ final class CodeIgniterUnitTest extends TestCase
     {
         $calls = &$this->calls;
         $composer = new class($calls) implements ComposerRunnerInterface {
+            /**
+             * @var list<list<string>>
+             */
+            private array $calls;
+
             /** @param list<list<string>> $calls */
-            public function __construct(private array &$calls)
+            public function __construct(array &$calls)
             {
+                $this->calls = &$calls;
             }
 
             public function run(string $projectDir, array $arguments): void
@@ -119,7 +128,7 @@ final class CodeIgniterUnitTest extends TestCase
             }
         };
         $decision = (new CompatibilityChecker())->decide('6.x', 'codeigniter', '4', $mode);
-        $context = new AddContext('shop', 'codeigniter', '4', '6.x', $decision, $this->project, 'www.example.com', 'mysql', ['kernel' => 'codeigniter', 'mode' => $decision->mode->value, 'public_base_url' => '/shop'], ['pool-user' => 'example']);
+        $context = new AddContext('shop', 'codeigniter', '4', '6.x', $decision, $this->project, 'www.example.com', 'mysql', ['kernel' => 'codeigniter', 'mode' => $decision->mode, 'public_base_url' => '/shop'], ['pool-user' => 'example']);
 
         return [(new CodeIgniterAddSteps($composer))->steps($context), $context];
     }

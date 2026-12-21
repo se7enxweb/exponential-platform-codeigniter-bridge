@@ -24,10 +24,20 @@ use Symfony\Component\Filesystem\Filesystem;
  */
 final class CodeIgniterAddSteps implements AddStepProviderInterface
 {
-    public function __construct(
-        private readonly ComposerRunnerInterface $composer,
-        private readonly Filesystem $fs = new Filesystem(),
-    ) {
+    /**
+     * @readonly
+     */
+    private ComposerRunnerInterface $composer;
+    /**
+     * @readonly
+     */
+    private Filesystem $fs;
+
+    public function __construct(ComposerRunnerInterface $composer, ?Filesystem $fs = null)
+    {
+        $fs ??= new Filesystem();
+        $this->composer = $composer;
+        $this->fs = $fs;
     }
 
     public function supports(string $kernel): bool
@@ -84,7 +94,7 @@ final class CodeIgniterAddSteps implements AddStepProviderInterface
                         }
                     },
                     static function () use ($composer, &$snapshot): void {
-                        $snapshot?->restore($composer);
+                        ($nullsafeVariable1 = $snapshot) ? $nullsafeVariable1->restore($composer) : null;
                     },
                 );
             }

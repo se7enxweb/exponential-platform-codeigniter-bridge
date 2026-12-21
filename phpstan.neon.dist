@@ -12,5 +12,5 @@ parameters:
         # CodeIgniter runs proxied on this line and is not installed here; its in-process kernel is
         # analysed on the 5.x and 6.x branches, where CodeIgniter is a development dependency.
         -
-            message: '#CodeIgniter\\|Config\\|APPPATH|ENVIRONMENT|function config#'
+            message: '#CodeIgniter\\|Config\\|APPPATH|ENVIRONMENT|Function config#'
             path: src/Kernel/CodeIgniterKernel.php
