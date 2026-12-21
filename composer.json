@@ -6,8 +6,8 @@
     "homepage": "https://github.com/se7enxweb/exponential-platform-codeigniter-bridge",
     "support": {
         "issues": "https://github.com/se7enxweb/exponential-platform-codeigniter-bridge/issues",
-        "source": "https://github.com/se7enxweb/exponential-platform-codeigniter-bridge/tree/5.x",
-        "docs": "https://github.com/se7enxweb/exponential-platform-codeigniter-bridge/blob/5.x/README.md"
+        "source": "https://github.com/se7enxweb/exponential-platform-codeigniter-bridge/tree/4.x",
+        "docs": "https://github.com/se7enxweb/exponential-platform-codeigniter-bridge/blob/4.x/README.md"
     },
     "authors": [
         {
@@ -33,17 +33,16 @@
         "symfony"
     ],
     "require": {
-        "php": "^8.3",
-        "se7enxweb/exponential-platform-multi-kernel-bundle": "^5.0@dev",
+        "php": ">=7.4",
+        "se7enxweb/exponential-platform-multi-kernel-bundle": "^4.0@dev",
         "se7enxweb/exponential-platform-multi-kernel-profile-codeigniter": "^1.0@dev",
-        "symfony/dependency-injection": "^7.4",
-        "symfony/filesystem": "^7.4",
-        "symfony/http-foundation": "^7.4",
-        "symfony/http-kernel": "^7.4"
+        "symfony/dependency-injection": "^5.4",
+        "symfony/filesystem": "^5.4",
+        "symfony/http-foundation": "^5.4",
+        "symfony/http-kernel": "^5.4"
     },
     "require-dev": {
-        "codeigniter4/framework": "^4.7",
-        "phpunit/phpunit": "^12.0"
+        "phpunit/phpunit": "^9.6"
     },
     "suggest": {
         "codeigniter4/framework": "CodeIgniter itself, installed by exponential:kernel:add codeigniter (never required by this package)"
@@ -77,13 +76,10 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-5.x": "5.0.x-dev"
+            "dev-4.x": "4.0.x-dev"
         }
     },
     "scripts": {
         "test": "phpunit"
-    },
-    "conflict": {
-        "codeigniter4/framework": ">=5.0"
     }
 }

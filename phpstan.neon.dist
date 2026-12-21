@@ -1,16 +1,16 @@
 # Static analysis: level 8 (every type declared and checked, nullable values handled).
+# The companion runs inside the application's own PHP and Symfony or CodeIgniter; it is analysed
+# on the 5.x and 6.x branches, where those are development dependencies.
 parameters:
     level: 8
     paths:
         - src
     tmpDir: var/phpstan
     ignoreErrors:
-        # Config\Paths and Config\WorkerMode belong to the application (app/Config), config() to
-        # CodeIgniter's Common.php, APPPATH and ENVIRONMENT to its boot: none of them is autoloadable from the framework package alone.
+        # Rector writes @readonly on downgraded promoted properties that keep a default value.
+        - identifier: property.readOnlyByPhpDocDefaultValue
+        # CodeIgniter runs proxied on this line and is not installed here; its in-process kernel is
+        # analysed on the 5.x and 6.x branches, where CodeIgniter is a development dependency.
         -
-            identifiers: [class.notFound, function.notFound, constant.notFound]
-            path: src/Kernel/CodeIgniterKernel.php
-        # Boot::bootWorker() is checked for the releases before 4.7, which have no worker mode.
-        -
-            identifier: function.alreadyNarrowedType
+            message: '#CodeIgniter\\|Config\\|APPPATH|ENVIRONMENT|function config#'
             path: src/Kernel/CodeIgniterKernel.php
