@@ -1,0 +1,89 @@
+{
+    "name": "se7enxweb/exponential-platform-codeigniter-bridge",
+    "description": "CodeIgniter inside Exponential Platform: CodeIgniter 4 in-process through its own worker mode, reset after every request, or proxied with its own PHP-FPM pool. Signed identity filter with mapped roles (Shield groups), spark through exponential:kernel:run, cache tags shared with the platform, conformance tested.",
+    "type": "symfony-bundle",
+    "license": "GPL-2.0-or-later",
+    "homepage": "https://github.com/se7enxweb/exponential-platform-codeigniter-bridge",
+    "support": {
+        "issues": "https://github.com/se7enxweb/exponential-platform-codeigniter-bridge/issues",
+        "source": "https://github.com/se7enxweb/exponential-platform-codeigniter-bridge/tree/6.x",
+        "docs": "https://github.com/se7enxweb/exponential-platform-codeigniter-bridge/blob/6.x/README.md"
+    },
+    "authors": [
+        {
+            "name": "7x",
+            "email": "info@se7enx.com",
+            "homepage": "https://se7enx.com"
+        }
+    ],
+    "keywords": [
+        "bridge",
+        "cms",
+        "codeigniter",
+        "codeigniter4",
+        "composer",
+        "dxp",
+        "exponential",
+        "exponential-platform",
+        "multi-kernel",
+        "multi-kernel-bridge",
+        "php",
+        "platform",
+        "spark",
+        "symfony"
+    ],
+    "require": {
+        "php": "^8.4",
+        "se7enxweb/exponential-platform-multi-kernel-bundle": "^6.0@dev",
+        "se7enxweb/exponential-platform-multi-kernel-profile-codeigniter": "^1.0@dev",
+        "symfony/dependency-injection": "^8.1",
+        "symfony/filesystem": "^8.1",
+        "symfony/http-foundation": "^8.1",
+        "symfony/http-kernel": "^8.1"
+    },
+    "require-dev": {
+        "codeigniter4/framework": "^4.7",
+        "phpunit/phpunit": "^12.0"
+    },
+    "suggest": {
+        "codeigniter4/framework": "CodeIgniter itself, installed by exponential:kernel:add codeigniter (never required by this package)"
+    },
+    "repositories": {
+        "mkb-bundle": {
+            "type": "vcs",
+            "url": "https://github.com/se7enxweb/exponential-platform-multi-kernel-bundle"
+        },
+        "mkb-profile-codeigniter": {
+            "type": "vcs",
+            "url": "https://github.com/se7enxweb/exponential-platform-multi-kernel-profile-codeigniter"
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Exponential\\MultiKernel\\CodeIgniter\\": "src/",
+            "Exponential\\MultiKernel\\CodeIgniter\\Companion\\": "companion/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Exponential\\MultiKernel\\CodeIgniter\\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": false
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-6.x": "6.0.x-dev"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "conflict": {
+        "codeigniter4/framework": ">=5.0"
+    }
+}
