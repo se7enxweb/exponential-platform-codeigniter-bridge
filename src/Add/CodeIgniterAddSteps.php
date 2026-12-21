@@ -48,13 +48,14 @@ final class CodeIgniterAddSteps implements AddStepProviderInterface
         $fs = $this->fs;
         $steps = [];
 
+        $baseUrl = rtrim((string) ($context->instance['public_base_url'] ?? '/' . $name), '/') . '/';
         $context->instance['root'] = $app;
         $context->instance['options'] = [
             'strip_prefix' => true,
             'env' => [
                 'CI_ENVIRONMENT' => 'production',
                 'encryption.key' => '%env(file:' . $env . '_ENCRYPTION_KEY_FILE)%',
-                'app.baseURL' => rtrim((string) ($context->instance['public_base_url'] ?? '/' . $name), '/') . '/',
+                'app.baseURL' => $baseUrl,
                 'cookie.prefix' => 'ci_' . $name . '_',
             ],
         ];
@@ -133,9 +134,9 @@ final class CodeIgniterAddSteps implements AddStepProviderInterface
             $filters = $app . '/app/Config/Filters.php';
             $steps[] = new AddStep(
                 'proxy',
-                sprintf('write %s, the companion filter into %s/app/Filters (registered in app/Config/Filters.php) and the signing key file', $poolFile, $app),
+                sprintf('write %s, the companion filter into %s/app/Filters (registered in app/Config/Filters.php), its .env and the signing key file', $poolFile, $app),
                 ['pool' => $poolFile, 'socket' => $socket, 'pool_user' => $user, 'keys_file' => $keysFile, 'env' => [$env . '_KEYS_FILE' => $keysFile]],
-                static function () use ($fs, $poolFile, $pool, $app, $companion, $keysFile, $filters, $user): void {
+                static function () use ($fs, $poolFile, $pool, $app, $companion, $keysFile, $filters, $user, $keyFile, $baseUrl, $name): void {
                     $fs->dumpFile($poolFile, $pool);
                     foreach (['VerifyExponentialIdentity', 'AssertionCheck'] as $class) {
                         $code = (string) file_get_contents($companion . '/' . $class . '.php');
@@ -147,9 +148,17 @@ final class CodeIgniterAddSteps implements AddStepProviderInterface
                     if (!is_file($keysFile)) {
                         $fs->dumpFile($keysFile, (string) json_encode(['k' . date('Ymd') => base64_encode(random_bytes(32))]));
                         $fs->chmod($keysFile, 0640);
-                        if (\function_exists('posix_geteuid') && 0 === posix_geteuid()) {
-                            @chgrp($keysFile, $user);
-                        }
+                    }
+                    if (!is_file($keyFile)) {
+                        $fs->dumpFile($keyFile, 'hex2bin:' . bin2hex(random_bytes(32)));
+                        $fs->chmod($keyFile, 0640);
+                    }
+                    // The application's own settings: CodeIgniter reads .env from its root.
+                    $fs->dumpFile($app . '/.env', sprintf("CI_ENVIRONMENT = production\napp.baseURL = '%s'\nencryption.key = %s\ncookie.prefix = 'ci_%s_'\n", $baseUrl, trim((string) file_get_contents($keyFile)), $name));
+                    $fs->chmod($app . '/.env', 0640);
+                    if (\function_exists('posix_geteuid') && 0 === posix_geteuid()) {
+                        @chgrp($keysFile, $user);
+                        @chgrp($app . '/.env', $user);
                     }
                 },
                 static function () use ($fs, $poolFile, $filters): void {
