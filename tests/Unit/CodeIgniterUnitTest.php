@@ -134,7 +134,7 @@ final class CodeIgniterUnitTest extends TestCase
         self::assertSame([['require', 'codeigniter4/framework:^4.7', '--no-scripts']], $this->calls);
         $paths = (string) file_get_contents($this->project . '/codeigniter/shop/app/Config/Paths.php');
         self::assertStringContainsString("'" . $this->project . "/vendor/codeigniter4/framework/system'", $paths);
-        self::assertSame('/shop/', $context->instance['options']['env']['app.baseURL']);
+        self::assertArrayNotHasKey('app.baseURL', $context->instance['options']['env'], 'CodeIgniter refuses a relative baseURL');
         self::assertStringStartsWith('hex2bin:', (string) file_get_contents($this->project . '/var/multi-kernel/secrets/shop-encryption-key'));
     }
 

@@ -48,17 +48,22 @@ final class CodeIgniterAddSteps implements AddStepProviderInterface
         $fs = $this->fs;
         $steps = [];
 
-        $baseUrl = rtrim((string) ($context->instance['public_base_url'] ?? '/' . $name), '/') . '/';
+        // CodeIgniter refuses a baseURL without scheme and host; a relative mount leaves its default.
+        $public = (string) ($context->instance['public_base_url'] ?? '');
+        $baseUrl = preg_match('#^https?://[^/]+#', $public) ? rtrim($public, '/') . '/' : null;
         $context->instance['root'] = $app;
         $context->instance['options'] = [
             'strip_prefix' => true,
             'env' => [
                 'CI_ENVIRONMENT' => 'production',
                 'encryption.key' => '%env(file:' . $env . '_ENCRYPTION_KEY_FILE)%',
-                'app.baseURL' => $baseUrl,
                 'cookie.prefix' => 'ci_' . $name . '_',
             ],
         ];
+
+        if (null !== $baseUrl) {
+            $context->instance['options']['env']['app.baseURL'] = $baseUrl;
+        }
 
         if (!$context->isProxy()) {
             if (!$context->option('no-composer')) {
@@ -154,7 +159,7 @@ final class CodeIgniterAddSteps implements AddStepProviderInterface
                         $fs->chmod($keyFile, 0640);
                     }
                     // The application's own settings: CodeIgniter reads .env from its root.
-                    $fs->dumpFile($app . '/.env', sprintf("CI_ENVIRONMENT = production\napp.baseURL = '%s'\nencryption.key = %s\ncookie.prefix = 'ci_%s_'\n", $baseUrl, trim((string) file_get_contents($keyFile)), $name));
+                    $fs->dumpFile($app . '/.env', sprintf("CI_ENVIRONMENT = production\n%sencryption.key = %s\ncookie.prefix = 'ci_%s_'\n", null === $baseUrl ? '' : "app.baseURL = '" . $baseUrl . "'\n", trim((string) file_get_contents($keyFile)), $name));
                     $fs->chmod($app . '/.env', 0640);
                     if (\function_exists('posix_geteuid') && 0 === posix_geteuid()) {
                         @chgrp($keysFile, $user);
