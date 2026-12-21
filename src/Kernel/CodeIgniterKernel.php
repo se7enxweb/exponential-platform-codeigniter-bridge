@@ -231,6 +231,10 @@ final class CodeIgniterKernel implements ForeignKernelInterface
             }
         }
         $server = $request->server->all();
+        foreach ($request->headers->all() as $name => $values) {
+            $key = strtoupper(str_replace('-', '_', (string) $name));
+            $server[\in_array($key, ['CONTENT_TYPE', 'CONTENT_LENGTH'], true) ? $key : 'HTTP_' . $key] = implode(', ', array_map('strval', $values));
+        }
         unset($server['HTTP_COOKIE']);
         $uri = (string) ($server['REQUEST_URI'] ?? '/');
         if ($strip && null !== $mount && str_starts_with($uri, rtrim($mount, '/'))) {

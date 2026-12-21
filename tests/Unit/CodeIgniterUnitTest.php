@@ -63,7 +63,10 @@ final class CodeIgniterUnitTest extends TestCase
 
     public function testSuperglobalsDropPlatformCookiesAndTheMount(): void
     {
-        $g = CodeIgniterKernel::superglobalsFor(Request::create('https://www.example.com/shop/news?p=2', 'GET', [], ['PHPSESSID' => 'p', 'eZSESSID9' => 'l', 'IBX_SESSION_ID_x' => 'i', 'ci_shop_session' => 's']), '/shop', true);
+        $r = Request::create('https://www.example.com/shop/news?p=2', 'GET', [], ['PHPSESSID' => 'p', 'eZSESSID9' => 'l', 'IBX_SESSION_ID_x' => 'i', 'ci_shop_session' => 's']);
+        $r->headers->set('X-Request-Id', 'rid-1');
+        $g = CodeIgniterKernel::superglobalsFor($r, '/shop', true);
+        self::assertSame('rid-1', $g['_SERVER']['HTTP_X_REQUEST_ID'], 'headers set on the request reach the application');
         self::assertSame(['ci_shop_session' => 's'], $g['_COOKIE']);
         self::assertSame('/news?p=2', $g['_SERVER']['REQUEST_URI']);
         self::assertArrayNotHasKey('HTTP_COOKIE', $g['_SERVER']);
