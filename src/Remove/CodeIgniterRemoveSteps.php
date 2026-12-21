@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Exponential\MultiKernel\CodeIgniter\Remove;
 
-use Exponential\MultiKernel\CodeIgniter\Add\Skeleton;
 use Exponential\MultiKernel\Add\AddStep;
+use Exponential\MultiKernel\CodeIgniter\Add\Skeleton;
 use Exponential\MultiKernel\Remove\RemoveContext;
 use Exponential\MultiKernel\Remove\RemoveStepProviderInterface;
 use Symfony\Component\Filesystem\Filesystem;

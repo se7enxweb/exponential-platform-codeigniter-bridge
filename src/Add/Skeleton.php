@@ -20,7 +20,7 @@ final class Skeleton
         }
         $paths = $app . '/app/Config/Paths.php';
         $code = (string) file_get_contents($paths);
-        $code = (string) preg_replace("#public string \\\$systemDirectory = [^;]+;#", 'public string $systemDirectory = ' . var_export(rtrim($framework, '/') . '/system', true) . ';', $code);
+        $code = (string) preg_replace('#public string \\$systemDirectory = [^;]+;#', 'public string $systemDirectory = ' . var_export(rtrim($framework, '/') . '/system', true) . ';', $code);
         $fs->dumpFile($paths, $code);
     }
 

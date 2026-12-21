@@ -83,7 +83,7 @@ final class CodeIgniterUnitTest extends TestCase
     public function testSparkShimAndRefusals(): void
     {
         $shim = CodeIgniterRunProvider::shim('/p/vendor/autoload.php', '/p/codeigniter/shop');
-        self::assertStringContainsString("bootSpark", $shim);
+        self::assertStringContainsString('bootSpark', $shim);
         self::assertStringContainsString("'/p/codeigniter/shop' . '/public'", $shim);
         self::assertNotNull((new CodeIgniterRunProvider())->refuse(['serve']));
         self::assertNull((new CodeIgniterRunProvider())->refuse(['migrate']));
