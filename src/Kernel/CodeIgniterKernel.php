@@ -10,6 +10,7 @@ use CodeIgniter\Config\Factories;
 use CodeIgniter\Config\Services;
 use CodeIgniter\Database\Config as DatabaseConfig;
 use CodeIgniter\Events\Events;
+use CodeIgniter\Exceptions\HTTPExceptionInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Exponential\MultiKernel\Kernel\ForeignKernelInterface;
 use Exponential\MultiKernel\Kernel\KernelMode;
@@ -121,6 +122,10 @@ final class CodeIgniterKernel implements ForeignKernelInterface
             $leaked = '';
             try {
                 $response = $app->run(null, true);
+            } catch (HTTPExceptionInterface $e) {
+                // CodeIgniter leaves 404 and other HTTP errors to its exception handler, which sends
+                // headers itself; in-process the application's error view is rendered here instead.
+                $response = self::errorResponse($e);
             } finally {
                 // CodeIgniter ends the buffers it opened itself; whatever is left above ours is output.
                 while (ob_get_level() > $level) {
@@ -175,6 +180,29 @@ final class CodeIgniterKernel implements ForeignKernelInterface
             Services::resetForWorkerMode($config);
             Events::cleanupForWorkerMode($config->resetEventListeners);
         }
+    }
+
+    private static function errorResponse(HTTPExceptionInterface $e): ResponseInterface
+    {
+        $status = $e instanceof \Throwable && $e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 500;
+        $view = APPPATH . 'Views/errors/html/' . (\in_array($status, [400, 404], true) ? 'error_' . $status : 'production') . '.php';
+        $body = '';
+        if (is_file($view)) {
+            $message = $e instanceof \Throwable && 'production' !== ENVIRONMENT ? $e->getMessage() : '';
+            $level = ob_get_level();
+            ob_start();
+            try {
+                (static function (string $view, string $message): void {
+                    include $view;
+                })($view, $message);
+            } finally {
+                while (ob_get_level() > $level) {
+                    $body = (string) ob_get_clean() . $body;
+                }
+            }
+        }
+
+        return Services::response()->setStatusCode($status)->setBody($body);
     }
 
     private static function toSymfony(ResponseInterface $ci, string $leaked): Response
